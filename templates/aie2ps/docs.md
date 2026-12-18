@@ -7,11 +7,18 @@ The whole stack is called CERT.
 ```mermaid
 block-beta
   columns 4
-  cert_array["CERT Array"]:4
-  structcert0["Job-Runner<br/>uController0"]
-  structcert1["Job-Runner<br/>uController1"]
-  structcert2["..."]
-  structcertn["Job-Runner<br/>uControllern"]
+  block:cert_array:4
+    columns 4
+    cert_hdr["CERT Array"]:4
+    column0["Column0"]
+    column1["Column1"]
+    column2["..."]
+    columnn["Columnn"]
+    structcert0["Job-Runner<br/>uController0"]
+    structcert1["Job-Runner<br/>uController1"]
+    structcert2["..."]
+    structcertn["Job-Runner<br/>uControllern"]
+  end
   space:4
   space Ctrlcode:2 space
   structcert0 --> Ctrlcode
@@ -19,7 +26,9 @@ block-beta
   structcert2 --> Ctrlcode
   structcertn --> Ctrlcode
   classDef hdr fill:#e7f1ff,stroke:#084298
+  classDef title fill:transparent,stroke:transparent
   class cert_array hdr
+  class cert_hdr title
 ```
 *Figure 1: The CERT stack — an array of job-runners interpreting ctrlcode within an application context*
 
@@ -46,17 +55,18 @@ flowchart LR
 
   begin --> START_JOB
   START_JOB --> operations
-  START_COND_JOB_PREEMPT --> operations
-  START_JOB_DEFERRED --> operations
   operations --> operations
   operations --> END_JOB
-  END_JOB --> START_JOB
-  END_JOB --> START_COND_JOB_PREEMPT
-  END_JOB --> START_JOB_DEFERRED
   END_JOB --> EOF
   EOF --> data
   data --> data
   data --> end_
+
+  END_JOB --> START_JOB
+  END_JOB --> START_COND_JOB_PREEMPT
+  START_COND_JOB_PREEMPT --> operations
+  END_JOB --> START_JOB_DEFERRED
+  START_JOB_DEFERRED --> operations
 ```
 *Figure 2: Control-code sequence — jobs followed by optional user-defined custom data*
 

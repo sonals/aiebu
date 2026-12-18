@@ -161,11 +161,18 @@ runs on Microblaze uController.
 The whole stack is called CERT.</p>
 <pre><code class="language-mermaid">block-beta
   columns 4
-  cert_array[&quot;CERT Array&quot;]:4
-  structcert0[&quot;Job-Runner&lt;br/&gt;uController0&quot;]
-  structcert1[&quot;Job-Runner&lt;br/&gt;uController1&quot;]
-  structcert2[&quot;...&quot;]
-  structcertn[&quot;Job-Runner&lt;br/&gt;uControllern&quot;]
+  block:cert_array:4
+    columns 4
+    cert_hdr[&quot;CERT Array&quot;]:4
+    column0[&quot;Column0&quot;]
+    column1[&quot;Column1&quot;]
+    column2[&quot;...&quot;]
+    columnn[&quot;Columnn&quot;]
+    structcert0[&quot;Job-Runner&lt;br/&gt;uController0&quot;]
+    structcert1[&quot;Job-Runner&lt;br/&gt;uController1&quot;]
+    structcert2[&quot;...&quot;]
+    structcertn[&quot;Job-Runner&lt;br/&gt;uControllern&quot;]
+  end
   space:4
   space Ctrlcode:2 space
   structcert0 --&gt; Ctrlcode
@@ -173,7 +180,9 @@ The whole stack is called CERT.</p>
   structcert2 --&gt; Ctrlcode
   structcertn --&gt; Ctrlcode
   classDef hdr fill:#e7f1ff,stroke:#084298
+  classDef title fill:transparent,stroke:transparent
   class cert_array hdr
+  class cert_hdr title
 </code></pre>
 <p><em>Figure 1: The CERT stack — an array of job-runners interpreting ctrlcode within an application context</em></p>
 <h1 id="control-code-sequence">Control-Code Sequence</h1>
@@ -196,17 +205,18 @@ configuration data which is to be transferred via the uC-DMA.</p>
 
   begin --&gt; START_JOB
   START_JOB --&gt; operations
-  START_COND_JOB_PREEMPT --&gt; operations
-  START_JOB_DEFERRED --&gt; operations
   operations --&gt; operations
   operations --&gt; END_JOB
-  END_JOB --&gt; START_JOB
-  END_JOB --&gt; START_COND_JOB_PREEMPT
-  END_JOB --&gt; START_JOB_DEFERRED
   END_JOB --&gt; EOF
   EOF --&gt; data
   data --&gt; data
   data --&gt; end_
+
+  END_JOB --&gt; START_JOB
+  END_JOB --&gt; START_COND_JOB_PREEMPT
+  START_COND_JOB_PREEMPT --&gt; operations
+  END_JOB --&gt; START_JOB_DEFERRED
+  START_JOB_DEFERRED --&gt; operations
 </code></pre>
 <p><em>Figure 2: Control-code sequence — jobs followed by optional user-defined custom data</em></p>
 <h1 id="alignment">Alignment</h1>
@@ -1792,7 +1802,7 @@ Example:</p>
       </div>
     </main>
     <script type="module">
-      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs";
       // python-markdown emits <pre><code class="language-mermaid">; convert
       // those blocks into <pre class="mermaid"> elements for mermaid to render.
       document.querySelectorAll("pre > code.language-mermaid").forEach((code) => {
